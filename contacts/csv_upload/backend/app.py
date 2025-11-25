@@ -23,7 +23,9 @@ from sqlalchemy.orm import (
 BASE_DIR = Path(__file__).resolve().parent
 
 DATABASE_URL_ENV = "DATABASE_URL"
-DEFAULT_DATABASE_URL = "postgresql+psycopg2://postgres:postgres@localhost:5432/contacts_db"
+DEFAULT_DATABASE_URL = (
+    "postgresql+psycopg2://postgres:postgres@localhost:5432/contacts_db"
+)
 
 DATABASE_URL = os.getenv(DATABASE_URL_ENV, DEFAULT_DATABASE_URL)
 
@@ -131,7 +133,11 @@ async def upload_contacts(
 
     content = (await file.read()).decode("utf-8", errors="ignore")
     reader = csv.DictReader(content.splitlines())
-    if not reader.fieldnames or "email" not in reader.fieldnames or "name" not in reader.fieldnames:
+    if (
+        not reader.fieldnames
+        or "email" not in reader.fieldnames
+        or "name" not in reader.fieldnames
+    ):
         raise HTTPException(
             status_code=400, detail="CSV must contain 'email' and 'name' columns."
         )
@@ -226,12 +232,16 @@ def list_contacts(
             id=row.id,
             email=row.email,
             name=row.name,
-            created_at=row.created_at.isoformat()
-            if isinstance(row.created_at, datetime)
-            else str(row.created_at),
-            updated_at=row.updated_at.isoformat()
-            if isinstance(row.updated_at, datetime)
-            else str(row.updated_at),
+            created_at=(
+                row.created_at.isoformat()
+                if isinstance(row.created_at, datetime)
+                else str(row.created_at)
+            ),
+            updated_at=(
+                row.updated_at.isoformat()
+                if isinstance(row.updated_at, datetime)
+                else str(row.updated_at)
+            ),
         )
         for row in rows
     ]

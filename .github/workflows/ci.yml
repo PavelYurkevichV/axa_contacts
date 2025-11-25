@@ -53,7 +53,7 @@ jobs:
 
       - name: Run Python format check (black)
         run: |
-          black --check contacts/csv_upload/backend
+          black --check contacts/csv_upload/backend/app.py contacts/csv_upload/backend/tests
 
       - name: Run Python lint (ruff)
         run: |

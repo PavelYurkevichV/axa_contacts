@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+      - "*feature*"
+  pull_request:
+
+jobs:
+  backend-and-frontend-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: contacts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@localhost:5432/contacts_db
+      TEST_DATABASE_URL: postgresql+psycopg2://postgres:postgres@localhost:5432/contacts_test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare databases
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = 'contacts_db'" | grep -q 1 || \
+            PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -c "CREATE DATABASE contacts_db"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Python format check (black)
+        run: |
+          black --check contacts/csv_upload/backend
+
+      - name: Run Python lint (ruff)
+        run: |
+          ruff check contacts/csv_upload/backend
+
+      - name: Run Python type check (mypy)
+        run: |
+          mypy contacts/csv_upload/backend
+
+      - name: Run backend tests (pytest)
+        working-directory: contacts/csv_upload/backend
+        run: |
+          pytest
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install React frontend dependencies
+        working-directory: contacts/csv_upload/frontend
+        run: npm install
+
+      - name: Run React frontend tests (Vitest)
+        working-directory: contacts/csv_upload/frontend
+        run: npm test
+
+      - name: Build React frontend (production)
+        working-directory: contacts/csv_upload/frontend
+        run: npm run build
+
+

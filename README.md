@@ -13,7 +13,7 @@ The implementation is intentionally small and self-contained so it is easy to ru
 
 - **`contacts/csv_upload/backend/app.py`**: FastAPI app, PostgreSQL persistence (via SQLAlchemy), CSV upload logic, logging, and REST endpoints.
 - **`contacts/csv_upload/frontend/`**: React SPA built with Vite, implementing the CSV upload and contacts list UI.
-- **`contacts/csv_upload/requirements.txt`**: Python dependencies for the backend and backend tests.
+- **`contacts/csv_upload/backend/requirements.txt`**: Python dependencies for the backend and backend tests.
 - **`pyproject.toml`**: Tooling configuration for Black and mypy.
 - **`docker-compose.yml`** and **`docker/postgres-init.sql`**: Local PostgreSQL setup for the app (`contacts_db`) and tests (`contacts_test`).
 - **`.github/workflows/ci.yml`**: GitHub Actions workflow running backend linting/tests (Black, Ruff, mypy, pytest) and React frontend tests (Vitest).
@@ -26,6 +26,7 @@ The implementation is intentionally small and self-contained so it is easy to ru
    cd contacts/csv_upload
    python -m venv .venv
    source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+   cd backend
    pip install -r requirements.txt
    ```
 
